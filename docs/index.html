@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Check-in Diário · Mentoria Juris Elite</title>
+  <meta name="description" content="Área do mentorando Juris Elite: registre o estudo do dia e receba o plano atualizado na sua planilha.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#10283F">
+  <link rel="icon" href="https://juriselite.com.br/marca/juris-elite-icone-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/je.css">
+</head>
+<body>
+  <header class="je-cabecalho">
+    <div class="je-cabecalho__inner">
+      <a class="je-marca" href="https://juriselite.com.br/" aria-label="Juris Elite, página inicial">
+        <img src="https://juriselite.com.br/marca/juris-elite-icone-512.png" alt="" width="40" height="40" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'je-monograma',textContent:'JE'}))">
+        <span class="je-marca__texto">JURIS ELITE</span>
+      </a>
+      <span class="je-cabecalho__rotulo">Área do Mentorando</span>
+    </div>
+  </header>
+
+  <main id="app" class="je-pagina">
+
+    <!-- Hero -->
+    <section class="je-hero">
+      <p class="je-rotulo je-rotulo--claro">Mentoria · Prof. Walter Ruiz e Prof. Diego Souza</p>
+      <h1 id="hero-titulo">Check-in diário da mentoria</h1>
+      <p id="hero-sub" class="je-hero__sub">Registre o que você estudou hoje. Sua planilha, suas prioridades e suas revisões se atualizam sozinhas.</p>
+      <div id="hero-chips" class="je-chips" hidden></div>
+    </section>
+
+    <!-- Tela: código -->
+    <section id="tela-codigo" class="je-cartao je-tela" hidden>
+      <p class="je-rotulo">Acesso</p>
+      <h2>Digite seu código de mentorando</h2>
+      <p class="je-apoio">Ele começa com <strong>JE-</strong> e foi enviado pela equipe junto com o seu link pessoal.</p>
+      <form id="form-codigo" class="je-linha-form" autocomplete="off">
+        <label class="je-sr" for="codigo">Código de acesso</label>
+        <input id="codigo" name="codigo" inputmode="text" autocapitalize="characters" placeholder="JE-XXXXXXXX" maxlength="11" required>
+        <button class="je-botao je-botao--ambar" type="submit">Entrar</button>
+      </form>
+      <p id="codigo-erro" class="je-erro" hidden></p>
+    </section>
+
+    <!-- Tela: carregando -->
+    <section id="tela-carregando" class="je-cartao je-tela je-centro" hidden>
+      <div class="je-spinner" aria-hidden="true"></div>
+      <p>Carregando seu cronograma e suas prioridades...</p>
+    </section>
+
+    <!-- Tela: erro -->
+    <section id="tela-erro" class="je-cartao je-tela" hidden>
+      <p class="je-rotulo">Algo não saiu como esperado</p>
+      <h2>Não conseguimos abrir seu painel</h2>
+      <p id="erro-texto" class="je-apoio"></p>
+      <div class="je-acoes">
+        <button class="je-botao je-botao--contorno" type="button" data-acao="trocar-codigo">Usar outro código</button>
+        <a class="je-botao je-botao--ambar" data-whats href="#">Falar com a equipe</a>
+      </div>
+    </section>
+
+    <!-- Tela: formulário -->
+    <form id="tela-form" class="je-grade je-tela" hidden novalidate>
+      <div class="je-coluna">
+
+        <!-- 1. Dia -->
+        <section class="je-cartao">
+          <p class="je-rotulo">1 · O seu dia</p>
+          <div class="je-campos-2">
+            <label class="je-campo">
+              <span>Data do registro</span>
+              <select id="data" name="data"></select>
+            </label>
+            <div class="je-campo">
+              <span>Como foi o dia?</span>
+              <div id="tipo-dia" class="je-segmentado" role="radiogroup" aria-label="Tipo de dia"></div>
+            </div>
+          </div>
+          <p id="meta-dia" class="je-meta"></p>
+        </section>
+
+        <!-- 2. Tarefa do cronograma -->
+        <section class="je-cartao">
+          <p class="je-rotulo">2 · Tarefa de hoje no seu cronograma</p>
+          <h2 id="tarefa-titulo">Disciplinas do dia</h2>
+          <div id="tarefas" class="je-checks"></div>
+          <p id="tarefa-foco" class="je-foco" hidden></p>
+        </section>
+
+        <!-- 3. Blocos e horas -->
+        <section class="je-cartao">
+          <p class="je-rotulo">3 · Blocos cumpridos e horas líquidas</p>
+          <div id="blocos" class="je-checks je-checks--chips"></div>
+          <label class="je-campo">
+            <span>Horas líquidas estudadas (sem contar pausas)</span>
+            <div class="je-horas">
+              <button type="button" class="je-passo" data-passo="-0.25" aria-label="Menos 15 minutos">−</button>
+              <input id="horas" name="horas" type="number" min="0" max="16" step="0.25" value="0" inputmode="decimal">
+              <button type="button" class="je-passo" data-passo="0.25" aria-label="Mais 15 minutos">+</button>
+              <output id="horas-txt" class="je-horas__txt">0h</output>
+            </div>
+          </label>
+          <div class="je-campos-2">
+            <label class="je-campo"><span>Leitura de lei seca (minutos)</span><input id="lei-seca" type="number" min="0" max="600" step="5" value="0" inputmode="numeric"></label>
+            <label class="je-check je-check--alto"><input id="caderno-erros" type="checkbox"><span>Atualizei o caderno de erros</span></label>
+          </div>
+        </section>
+
+        <!-- 4. Questões por tópico -->
+        <section class="je-cartao">
+          <p class="je-rotulo">4 · Questões por tópico do edital</p>
+          <h2>O que você resolveu hoje</h2>
+          <p class="je-apoio">Escolha o tópico do seu checklist e informe quantas questões fez e quantas acertou. O status muda sozinho para "Em Andamento" na primeira bateria.</p>
+          <div id="topicos"></div>
+          <button type="button" id="add-topico" class="je-botao je-botao--contorno je-botao--pequeno">+ Adicionar tópico</button>
+        </section>
+
+        <!-- 5. Revisões -->
+        <section class="je-cartao" id="cartao-revisoes">
+          <p class="je-rotulo">5 · Revisões programadas (D+1, D+7, D+30)</p>
+          <div id="revisoes" class="je-checks"></div>
+        </section>
+
+        <!-- 6. Simulado -->
+        <details class="je-cartao je-dobra" id="cartao-simulado">
+          <summary><span class="je-rotulo">6 · Simulado da semana</span><span class="je-dobra__dica">Abrir se fez simulado hoje</span></summary>
+          <p class="je-apoio">Informe, por disciplina, quantas questões havia e quantas você acertou. Isso recalcula suas prioridades.</p>
+          <div id="simulado" class="je-tabela-sim"></div>
+        </details>
+
+        <!-- 7. Rotina -->
+        <section class="je-cartao">
+          <p class="je-rotulo">7 · Rotina, energia e TAF</p>
+          <div class="je-campos-3">
+            <label class="je-campo"><span>Horas de sono</span><input id="sono" type="number" min="0" max="14" step="0.5" inputmode="decimal" placeholder="ex.: 7"></label>
+            <div class="je-campo"><span>Energia</span><div class="je-escala" data-escala="energia"></div></div>
+            <div class="je-campo"><span>Foco</span><div class="je-escala" data-escala="foco"></div></div>
+          </div>
+          <label class="je-check"><input id="celular-longe" type="checkbox"><span>Estudei com o celular longe (outro cômodo)</span></label>
+          <div id="bloco-taf" hidden>
+            <hr class="je-filete">
+            <div class="je-campos-3">
+              <label class="je-campo"><span>Treino TAF (minutos)</span><input id="taf-min" type="number" min="0" max="300" step="5" value="0" inputmode="numeric"></label>
+              <label class="je-campo"><span>Corrida (km)</span><input id="taf-km" type="number" min="0" max="50" step="0.5" inputmode="decimal" placeholder="0"></label>
+              <label class="je-campo"><span>O que treinou</span><input id="taf-tipo" type="text" maxlength="120" placeholder="trote, barra, abdominal"></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Diário -->
+        <section class="je-cartao">
+          <p class="je-rotulo">8 · Diário de bordo</p>
+          <label class="je-campo"><span>Maior dificuldade de hoje</span><textarea id="dificuldade" rows="2" maxlength="800" placeholder="Ex.: confundi flagrante impróprio com presumido"></textarea></label>
+          <label class="je-campo"><span>Pegadinha de banca que você anotou</span><textarea id="pegadinha" rows="2" maxlength="800"></textarea></label>
+          <label class="je-campo"><span>Vitória do dia</span><input id="vitoria" type="text" maxlength="500" placeholder="Ex.: acertei 9 de 10 em Marabá"></label>
+          <label class="je-campo"><span>Pedido ou dúvida para os mentores (opcional)</span><textarea id="pedido" rows="2" maxlength="1000"></textarea></label>
+          <div class="je-campo">
+            <span>Para quem?</span>
+            <div id="destinatario" class="je-segmentado je-segmentado--pequeno" role="radiogroup" aria-label="Destinatário"></div>
+          </div>
+        </section>
+
+        <!-- Consentimento -->
+        <section class="je-cartao je-cartao--borda" id="cartao-consentimento" hidden>
+          <label class="je-check">
+            <input id="consentimento" type="checkbox">
+            <span>Autorizo a Juris Elite a registrar estas informações na minha planilha de acompanhamento e a me enviar, por e-mail, a atualização diária do meu plano. Posso pedir a exclusão a qualquer momento pelo WhatsApp da equipe.</span>
+          </label>
+        </section>
+
+        <div class="je-armadilha" aria-hidden="true"><label>Site<input id="site" tabindex="-1" autocomplete="off"></label></div>
+      </div>
+
+      <!-- Coluna lateral -->
+      <aside class="je-lateral">
+        <section class="je-cartao je-cartao--marinho">
+          <p class="je-rotulo je-rotulo--claro">Suas prioridades agora</p>
+          <ol id="prioridades" class="je-prioridades"></ol>
+          <p class="je-nota-clara">Calculadas pelo método Walter &amp; Diego: pontos ainda em aberto em cada matéria, considerando peso na prova e o seu acerto real.</p>
+        </section>
+        <section class="je-cartao" id="cartao-sugestoes">
+          <p class="je-rotulo">O que fazer hoje</p>
+          <div id="sugestoes"></div>
+        </section>
+        <section class="je-cartao je-semana">
+          <p class="je-rotulo">Últimos 7 dias</p>
+          <dl id="semana"></dl>
+        </section>
+      </aside>
+
+      <!-- Barra de envio -->
+      <div class="je-barra-envio">
+        <div class="je-barra-envio__inner">
+          <div class="je-placar" aria-live="polite">
+            <span><strong id="placar-q">0</strong> questões</span>
+            <span><strong id="placar-a">0</strong> acertos</span>
+            <span><strong id="placar-p">0%</strong></span>
+          </div>
+          <button id="enviar" class="je-botao je-botao--ambar" type="submit">Enviar check-in</button>
+        </div>
+        <p id="form-erro" class="je-erro" hidden></p>
+      </div>
+    </form>
+
+    <!-- Tela: sucesso -->
+    <section id="tela-ok" class="je-tela" hidden>
+      <div class="je-cartao je-cartao--marinho je-centro">
+        <p class="je-rotulo je-rotulo--claro">Check-in recebido</p>
+        <h2 id="ok-titulo">Registro feito</h2>
+        <p id="ok-texto"></p>
+        <div id="ok-numeros" class="je-numeros"></div>
+      </div>
+      <div class="je-cartao">
+        <p class="je-rotulo">Seu próximo passo</p>
+        <div id="ok-sugestoes"></div>
+        <div class="je-acoes">
+          <a id="ok-planilha" class="je-botao je-botao--ambar" target="_blank" rel="noopener" href="#">Abrir minha planilha</a>
+          <button class="je-botao je-botao--contorno" type="button" data-acao="novo">Corrigir ou registrar outro dia</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="je-rodape">
+    <div class="je-rodape__inner">
+      <p><strong>Juris Elite</strong> · Mentoria · Prof. Walter Ruiz e Prof. Diego Souza · Marabá, Pará</p>
+      <p>Seus dados vão apenas para a sua planilha de acompanhamento e para os seus mentores. Esta página não usa cookies de rastreamento nem pixel de anúncio.</p>
+      <p>Preparatório particular e independente, sem vínculo com bancas ou órgãos públicos. As orientações apoiam o seu estudo e não garantem resultado.</p>
+      <p><a data-whats href="#">WhatsApp da equipe: (94) 99127-7972</a></p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
